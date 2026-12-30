@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FigNest – Interactive Textbook Figures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fbf7f0; --ink:#22223b; --muted:#6b6b80; --card:#ffffff; --line:#e8e1d4;
+    --blue:#4f7fe0; --red:#e04f4f; --accent:#ff9f1c; --good:#2bb673; --bad:#e04f4f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  header{display:flex;align-items:center;gap:14px;padding:16px 24px;border-bottom:2px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
+  .logo{font-weight:900;font-size:22px;letter-spacing:-.5px;cursor:pointer}
+  .logo span{color:var(--accent)}
+  header .crumb{color:var(--muted);font-weight:600}
+  main{max-width:1200px;margin:0 auto;padding:24px}
+  .view{display:none}.view.on{display:block}
+  h1{font-size:34px;margin:8px 0 4px;font-weight:900}
+  .sub{color:var(--muted);margin:0 0 24px;font-size:17px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;cursor:pointer;transition:transform .15s,box-shadow .15s}
+  .card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
+  .card .ico{font-size:46px}
+  .card h3{margin:8px 0 4px;font-size:20px}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  .card .tag{display:inline-block;margin-top:10px;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:#eaf6ef;color:var(--good)}
+  .card.soon{opacity:.55;cursor:default}.card.soon:hover{transform:none;box-shadow:none}
+  .card.soon .tag{background:#f1eee8;color:var(--muted)}
+  .stagewrap{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+  .stage{flex:1.5 1 520px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:10px;position:relative;overflow:hidden}
+  .stage svg{width:100%;height:auto;display:block}
+  .side{flex:1 1 300px;display:flex;flex-direction:column;gap:14px}
+  .panel{background:#fff;border:2px solid var(--line);border-radius:20px;padding:18px}
+  .panel h2{margin:0 0 6px;font-size:22px}
+  .panel p{margin:6px 0;line-height:1.55}
+  .hint{color:var(--muted);font-size:14px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px}
+  button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:10px 14px;cursor:pointer;background:#f1eee8;color:var(--ink);transition:transform .1s}
+  button:active{transform:scale(.96)}
+  button.primary{background:var(--accent);color:#fff}
+  button.on{background:var(--ink);color:#fff}
+  .now{font-weight:900;font-size:18px;min-height:26px}
+  .pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:800;color:#fff}
+  .pill.blue{background:var(--blue)}.pill.red{background:var(--red)}
+  label.sl{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;color:var(--muted)}
+  input[type=range]{flex:1;accent-color:var(--accent)}
+  .part{cursor:pointer;transition:filter .15s}
+  .part:hover{filter:brightness(1.12) drop-shadow(0 0 6px rgba(255,159,28,.7))}
+  .part.active{filter:drop-shadow(0 0 10px rgba(255,159,28,1)) brightness(1.1)}
+  .part.good{filter:drop-shadow(0 0 12px var(--good)) brightness(1.15)}
+  .part.badf{filter:drop-shadow(0 0 12px var(--bad)) grayscale(.3)}
+  .lbl{pointer-events:none;font-weight:800;font-family:Nunito,sans-serif}
+  .nolabels .lbl{opacity:0}
+  .beat .chamber{animation:beat .8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(.94)}30%{transform:scale(1.02)}}
+  .quizq{font-size:19px;font-weight:800;margin:6px 0 10px}
+  .score{font-weight:900;color:var(--accent)}
+  .fb{min-height:24px;font-weight:800}
+  .fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+  .pop{position:absolute;font-size:28px;font-weight:900;color:var(--good);pointer-events:none;animation:pop 1s ease-out forwards}
+  @keyframes pop{0%{opacity:1;transform:translateY(0) scale(.8)}100%{opacity:0;transform:translateY(-60px) scale(1.3)}}
+  .shake{animation:shake .4s}
+  @keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .fact{background:#f7f4ee;border-radius:12px;padding:8px 10px}
+  .fact b{display:block;font-size:12px;color:var(--muted);font-weight:700}
+  .fact span{font-weight:900}
+  .space{background:#0d1030}
+  .counter{position:absolute;left:18px;top:14px;color:#fff;font-weight:800;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:12px}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;font-weight:700;color:var(--muted)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" onclick="go('')">Fig<span>Nest</span></div>
+  <div class="crumb" id="crumb">Interactive textbook figures</div>
+</header>
+<main>
+
+<!-- HOME -->
+<section class="view" id="v-home">
+  <h1>Pick a figure to explore 🔬</h1>
+  <p class="sub">Click, play, and quiz yourself. Each figure from the book comes to life.</p>
+  <div class="grid">
+    <div class="card" onclick="go('heart')"><div class="ico">❤️</div><h3>The Human Heart</h3><p>Follow a drop of blood through all four chambers, the lungs and the body.</p><span class="tag">Ready</span></div>
+    <div class="card" onclick="go('solar')"><div class="ico">🪐</div><h3>The Solar System</h3><p>Watch the planets orbit, speed up time, and discover each planet.</p><span class="tag">Ready</span></div>
+    <div class="card soon"><div class="ico">🌱</div><h3>Plant Cell</h3><p>Zoom into organelles and see what each one does.</p><span class="tag">Coming soon</span></div>
+    <div class="card soon"><div class="ico">💧</div><h3>The Water Cycle</h3><p>Evaporation, condensation, precipitation, animated.</p><span class="tag">Coming soon</span></div>
+    <div class="card soon"><div class="ico">⚛️</div><h3>Structure of the Atom</h3><p>Build atoms by adding protons, neutrons and electrons.</p><span class="tag">Coming soon</span></div>
+    <div class="card soon"><div class="ico">🫁</div><h3>Respiratory System</h3><p>Breathe in and out and watch the diaphragm move.</p><span class="tag">Coming soon</span></div>
+  </div>
+</section>
+
+<!-- HEART -->
+<section class="view" id="v-heart">
+  <div class="stagewrap">
+    <div class="stage" id="heartStage">
+      <svg id="heartSvg" viewBox="0 0 640 600" aria-label="Diagram of blood flow through the heart">
+        <!-- lungs -->
+        <g class="part" data-p="lungs">
+          <ellipse cx="250" cy="55" rx="95" ry="40" fill="#f6b8c8"/>
+          <ellipse cx="390" cy="55" rx="95" ry="40" fill="#f6b8c8"/>
+        </g>
+        <text class="lbl" x="320" y="35" text-anchor="middle" font-size="18" fill="#9b3a55">Lungs</text>
+        <!-- body -->
+        <g class="part" data-p="body"><rect x="70" y="520" width="510" height="62" rx="30" fill="#ead9c3"/></g>
+        <text class="lbl" x="325" y="557" text-anchor="middle" font-size="17" fill="#7a5a35">Body (brain, muscles, organs)</text>
+        <!-- heart outline -->
+        <path d="M135 215 Q135 180 175 180 L470 180 Q510 180 510 215 L510 380 Q505 470 325 505 Q140 470 135 380 Z" fill="#f7dede" stroke="#eac3c3" stroke-width="3"/>
+        <!-- vessels -->
+        <path class="part" data-p="vc" d="M100 540 L100 255 L155 255" fill="none" stroke="#3d68c4" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="part" data-p="pa" d="M285 400 L320 400 L320 85" fill="none" stroke="#3d68c4" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="part" data-p="pv" d="M420 85 L420 205" fill="none" stroke="#c43d3d" stroke-width="26" stroke-linecap="round"/>
+        <path class="part" data-p="aorta" d="M485 400 L545 400 L545 525" fill="none" stroke="#c43d3d" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- chambers -->
+        <g id="chambers">
+          <rect class="part chamber" data-p="ra" x="150" y="200" width="140" height="110" rx="32" fill="#5b8def"/>
+          <rect class="part chamber" data-p="rv" x="150" y="322" width="140" height="150" rx="42" fill="#4a78d6"/>
+          <rect class="part chamber" data-p="la" x="350" y="200" width="140" height="110" rx="32" fill="#ef6a5b"/>
+          <rect class="part chamber" data-p="lv" x="350" y="322" width="140" height="150" rx="42" fill="#d94f43"/>
+        </g>
+        <!-- valves -->
+        <g stroke="#fff" stroke-width="5" stroke-linecap="round" pointer-events="none">
+          <line x1="185" y1="316" x2="212" y2="322"/><line x1="255" y1="316" x2="228" y2="322"/>
+          <line x1="385" y1="316" x2="412" y2="322"/><line x1="455" y1="316" x2="428" y2="322"/>
+        </g>
+        <!-- labels -->
+        <g class="lbl" fill="#fff" text-anchor="middle" font-size="16">
+          <text x="220" y="250">Right</text><text x="220" y="270">atrium</text>
+          <text x="220" y="390">Right</text><text x="220" y="410">ventricle</text>
+          <text x="420" y="250">Left</text><text x="420" y="270">atrium</text>
+          <text x="420" y="390">Left</text><text x="420" y="410">ventricle</text>
+        </g>
+        <g class="lbl" font-size="15" fill="#22223b">
+          <text transform="translate(66 420) rotate(-90)">Vena cava</text>
+          <text transform="translate(348 212) rotate(-90)">Pulmonary artery</text>
+          <text transform="translate(448 202) rotate(-90)">Pulmonary vein</text>
+          <text transform="translate(580 500) rotate(-90)">Aorta</text>
+        </g>
+        <g id="dots"></g>
+      </svg>
+    </div>
+    <div class="side">
+      <div class="panel">
+        <div class="btns">
+          <button class="primary" id="hPlay">▶ Follow the blood</button>
+          <button id="hStop">■ Stop</button>
+          <button id="hLabels">🏷️ Labels: on</button>
+          <button id="hQuiz">🎯 Quiz me</button>
+        </div>
+        <label class="sl" style="margin-top:12px">Speed <input type="range" id="hSpeed" min="40" max="320" value="140"></label>
+        <div class="legend" style="margin-top:8px"><span><i style="background:var(--blue)"></i>Oxygen-poor blood</span><span><i style="background:var(--red)"></i>Oxygen-rich blood</span></div>
+      </div>
+      <div class="panel" id="hInfo">
+        <div class="now" id="hNow"></div>
+        <h2 id="hTitle">Click any part of the heart 👆</h2>
+        <p id="hText">Tap a chamber, a vessel, the lungs or the body to learn what it does and watch the blood move through it. Or press <b>Follow the blood</b> to trace one drop all the way around.</p>
+        <p class="hint">Tip: the heart's <b>right</b> side is on <b>your left</b>, just like when you face a friend.</p>
+      </div>
+      <div class="panel" id="hQuizPanel" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h2>Quiz 🎯</h2><span class="score" id="qScore"></span></div>
+        <div class="quizq" id="qText"></div>
+        <div class="fb" id="qFb"></div>
+        <div class="btns" style="margin-top:8px"><button id="qSkip">Skip</button><button id="qEnd">End quiz</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLAR -->
+<section class="view" id="v-solar">
+  <div class="stagewrap">
+    <div class="stage space" id="solarStage">
+      <div class="counter" id="sYears">Earth years passed: 0.0</div>
+      <svg id="solarSvg" viewBox="0 0 700 700" aria-label="Animated solar system">
+        <defs>
+          <radialGradient id="sunG"><stop offset="0" stop-color="#fff6c2"/><stop offset=".55" stop-color="#ffcc33"/><stop offset="1" stop-color="#ff8c1a"/></radialGradient>
+          <radialGradient id="glow"><stop offset="0" stop-color="#ffcc33" stop-opacity=".55"/><stop offset="1" stop-color="#ffcc33" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g id="stars"></g>
+        <circle cx="350" cy="350" r="60" fill="url(#glow)"/>
+        <g id="orbits"></g>
+        <circle class="part" data-pl="sun" cx="350" cy="350" r="26" fill="url(#sunG)"/>
+        <g id="planets"></g>
+      </svg>
+    </div>
+    <div class="side">
+      <div class="panel">
+        <div class="btns">
+          <button class="primary" id="sPause">⏸ Pause</button>
+          <button id="sReset">↺ Reset</button>
+          <button id="sNames">🏷️ Names: on</button>
+        </div>
+        <label class="sl" style="margin-top:12px">Time speed <input type="range" id="sSpeed" min="1" max="100" value="25"></label>
+        <p class="hint" id="sSpeedTxt"></p>
+      </div>
+      <div class="panel">
+        <h2 id="sTitle">Click a planet 🪐</h2>
+        <p id="sText">Each planet moves at its real relative speed. Watch how fast Mercury zips around while Neptune barely moves!</p>
+        <div class="facts" id="sFacts"></div>
+        <p class="hint" style="margin-top:12px">Sizes and distances are not to scale. The real distances are far too big to fit on a screen!</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+/* ---------------- ROUTING ---------------- */
+const views={'' :'v-home',heart:'v-heart',solar:'v-solar'};
+const crumbs={'':'Interactive textbook figures',heart:'Biology › The Human Heart',solar:'Space › The Solar System'};
+function go(h){ if(location.hash.slice(1)!==h){location.hash=h; if(!h) route();} else route(); }
+function route(){
+  const h=location.hash.slice(1); const key=views[h]?h:'';
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===views[key]));
+  document.getElementById('crumb').textContent=crumbs[key];
+  solarRunning = key==='solar';
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+
+/* ---------------- HEART ---------------- */
+const SVGNS='http://www.w3.org/2000/svg';
+const P=[[100,550],[100,255],[220,255],[220,400],[320,400],[320,55],[420,55],[420,255],[420,400],[545,400],[545,550]];
+const cum=[0]; for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];cum.push(cum[i]+Math.hypot(b[0]-a[0],b[1]-a[1]));}
+const T=cum[cum.length-1];
+function ptAt(d){d=((d%T)+T)%T;for(let i=0;i<P.length;i++){if(d<=cum[i+1]){const a=P[i],b=P[(i+1)%P.length],f=(d-cum[i])/(cum[i+1]-cum[i]);return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];}}return P[0];}
+const isRed=d=>{d=((d%T)+T)%T;return d>=1055&&d<1950;};
+const parts={
+  vc:{r:[30,345],t:'Vena cava',c:'blue',x:'Two big veins (the <b>superior</b> and <b>inferior vena cava</b>) carry oxygen-poor blood back from the whole body into the <b>right atrium</b>.'},
+  ra:{r:[345,475],t:'Right atrium',c:'blue',x:'This upper chamber collects oxygen-poor blood from the body. When it squeezes, blood is pushed through the <b>tricuspid valve</b> into the right ventricle.'},
+  rv:{r:[475,630],t:'Right ventricle',c:'blue',x:'This lower chamber pumps oxygen-poor blood through the <b>pulmonary valve</b> into the pulmonary artery, sending it to the lungs. The lungs are close, so its wall is thinner than the left ventricle\'s.'},
+  pa:{r:[630,970],t:'Pulmonary artery',c:'blue',x:'Carries blood from the heart to the lungs. It is the only artery that carries <b>oxygen-poor</b> blood!'},
+  lungs:{r:[970,1140],t:'Lungs',c:'red',x:'In tiny blood vessels around the air sacs (alveoli), blood <b>drops off carbon dioxide</b> and <b>picks up oxygen</b>. Watch the drops turn from blue to red!'},
+  pv:{r:[1140,1250],t:'Pulmonary vein',c:'red',x:'Brings oxygen-rich blood from the lungs back to the <b>left atrium</b>. It is the only vein that carries <b>oxygen-rich</b> blood!'},
+  la:{r:[1250,1365],t:'Left atrium',c:'red',x:'Collects oxygen-rich blood from the lungs and pushes it through the <b>mitral (bicuspid) valve</b> into the left ventricle.'},
+  lv:{r:[1365,1520],t:'Left ventricle',c:'red',x:'The strongest chamber, with the thickest muscle wall. It pumps oxygen-rich blood through the <b>aortic valve</b> into the aorta, out to the whole body.'},
+  aorta:{r:[1520,1695],t:'Aorta',c:'red',x:'The largest artery in the body. It carries oxygen-rich blood away from the heart to every part of the body.'},
+  body:{r:[1695,2200],t:'Body cells',c:'blue',x:'Cells take the oxygen they need and give back carbon dioxide. The blood becomes oxygen-poor and returns to the heart through the vena cava. Then the trip starts again!'}
+};
+function partAt(d){d=((d%T)+T)%T;for(const k in parts){const[a,b]=parts[k].r;if((d>=a&&d<b)||(d+T>=a&&d+T<b))return k;}return 'body';}
+const heartSvg=document.getElementById('heartSvg'),dotsG=document.getElementById('dots');
+let hMode='idle',hPart=null,hT=0,hLast=0,hSpeed=140,dots=[];
+function makeDots(n){dotsG.innerHTML='';dots=[];for(let i=0;i<n;i++){const c=document.createElementNS(SVGNS,'circle');c.setAttribute('r',i===0&&hMode==='full'?11:7);if(i===0&&hMode==='full'){c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','4');}c.style.pointerEvents='none';dotsG.appendChild(c);dots.push(c);}}
+function setActive(k){document.querySelectorAll('#heartSvg .part').forEach(e=>e.classList.toggle('active',e.dataset.p===k));}
+function showInfo(k,now){const p=parts[k];document.getElementById('hTitle').textContent=p.t;document.getElementById('hText').innerHTML=p.x;
+  document.getElementById('hNow').innerHTML=now?`Now: <span class="pill ${isRed(hT*hSpeed)?'red':'blue'}">${p.t}</span>`:'';}
+function startFull(){hMode='full';hT=0;makeDots(16);heartSvg.classList.add('beat');}
+function startPart(k){hMode='part';hPart=k;hT=0;makeDots(5);heartSvg.classList.add('beat');setActive(k);showInfo(k,false);}
+function stopHeart(){hMode='idle';dotsG.innerHTML='';dots=[];heartSvg.classList.remove('beat');document.getElementById('hNow').textContent='';}
+let lastNarr=null;
+function heartFrame(ts){
+  const dt=Math.min(.05,(ts-(hLast||ts))/1000);hLast=ts;
+  if(hMode!=='idle'){hT+=dt;
+    if(hMode==='full'){const off=hT*hSpeed;dots.forEach((c,i)=>{const d=off-i*T/dots.length;const[x,y]=ptAt(d);c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('fill',isRed(d)?'#ff4d4d':'#3f7bff');});
+      const k=partAt(off);if(k!==lastNarr){lastNarr=k;setActive(k);showInfo(k,true);}}
+    else{const[a,b]=parts[hPart].r;const s=a-40,len=b-a+80;dots.forEach((c,i)=>{const d=s+((hT*hSpeed+i*len/dots.length)%len);const[x,y]=ptAt(d);c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('fill',isRed(d)?'#ff4d4d':'#3f7bff');});}
+  }
+  requestAnimationFrame(heartFrame);
+}
+requestAnimationFrame(heartFrame);
+document.getElementById('hPlay').onclick=()=>{endQuiz();lastNarr=null;startFull();};
+document.getElementById('hStop').onclick=()=>{stopHeart();setActive(null);};
+document.getElementById('hSpeed').oninput=e=>{const old=hSpeed;hSpeed=+e.target.value;hT=hT*old/hSpeed;};
+let labelsOn=true;
+function setLabels(v){labelsOn=v;heartSvg.classList.toggle('nolabels',!v);document.getElementById('hLabels').textContent='🏷️ Labels: '+(v?'on':'off');}
+document.getElementById('hLabels').onclick=()=>setLabels(!labelsOn);
+heartSvg.addEventListener('click',e=>{const el=e.target.closest('.part');if(!el)return;const k=el.dataset.p;if(quiz.on)answer(k,e);else startPart(k);});
+
+/* quiz */
+const QS=[
+  ['Click the chamber that pumps blood to the whole body.','lv'],
+  ['Where does oxygen-poor blood from the body enter the heart first?','ra'],
+  ['Click the vessel that carries blood from the heart to the lungs.','pa'],
+  ['Where does the blood pick up oxygen?','lungs'],
+  ['Click the vessel that brings oxygen-rich blood from the lungs to the heart.','pv'],
+  ['Which chamber pumps blood to the lungs?','rv'],
+  ['Click the largest artery in the body.','aorta'],
+  ['Which chamber receives oxygen-rich blood from the lungs?','la'],
+  ['Click the veins that bring blood back from the body.','vc']
+];
+const quiz={on:false,list:[],i:0,score:0,tries:0};
+function startQuiz(){stopHeart();setActive(null);quiz.on=true;quiz.list=QS.slice().sort(()=>Math.random()-.5).slice(0,6);quiz.i=0;quiz.score=0;setLabels(false);
+  document.getElementById('hQuizPanel').style.display='';document.getElementById('hInfo').style.display='none';nextQ();}
+function nextQ(){quiz.tries=0;const fb=document.getElementById('qFb');fb.textContent='';fb.className='fb';
+  document.getElementById('qScore').textContent=`⭐ ${quiz.score} / ${quiz.list.length}`;
+  if(quiz.i>=quiz.list.length){const s=quiz.score,n=quiz.list.length;document.getElementById('qText').innerHTML=`Finished! You got <b>${s} of ${n}</b>. ${s===n?'Perfect score! 🏆':s>=n/2?'Great job! 🎉':'Keep practising, you\'ll get it! 💪'}`;document.getElementById('qSkip').textContent='Play again';return;}
+  document.getElementById('qSkip').textContent='Skip';
+  document.getElementById('qText').textContent=`${quiz.i+1}. ${quiz.list[quiz.i][0]}`;}
+function flash(k,cls){document.querySelectorAll(`#heartSvg .part[data-p="${k}"]`).forEach(e=>{e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),900);});}
+function answer(k,e){if(quiz.i>=quiz.list.length)return;const want=quiz.list[quiz.i][1];const fb=document.getElementById('qFb');
+  if(k===want){if(quiz.tries===0)quiz.score++;flash(k,'good');fb.className='fb ok';fb.textContent=`Yes! That's the ${parts[k].t}. ✅`;
+    const st=document.getElementById('heartStage'),r=st.getBoundingClientRect(),p=document.createElement('div');p.className='pop';p.textContent=quiz.tries===0?'+1 ⭐':'✓';p.style.left=(e.clientX-r.left-20)+'px';p.style.top=(e.clientY-r.top-30)+'px';st.appendChild(p);setTimeout(()=>p.remove(),1000);
+    quiz.i++;setTimeout(nextQ,1300);}
+  else{quiz.tries++;flash(k,'badf');fb.className='fb no';fb.textContent=`Not quite. That's the ${parts[k].t}. Try again!`;const qp=document.getElementById('hQuizPanel');qp.classList.remove('shake');void qp.offsetWidth;qp.classList.add('shake');}}
+function endQuiz(){if(!quiz.on)return;quiz.on=false;setLabels(true);document.getElementById('hQuizPanel').style.display='none';document.getElementById('hInfo').style.display='';}
+document.getElementById('hQuiz').onclick=startQuiz;
+document.getElementById('qEnd').onclick=endQuiz;
+document.getElementById('qSkip').onclick=()=>{if(quiz.i>=quiz.list.length){startQuiz();return;}quiz.i++;nextQ();};
+
+/* ---------------- SOLAR ---------------- */
+const PL=[
+  {n:'Mercury',r:62,s:4,c:'#a39a92',y:0.241,f:{'Distance from Sun':'0.39 AU','One year':'88 Earth days','Moons':'0','Type':'Rocky'},x:'The smallest planet and the closest to the Sun. It has almost no atmosphere, so it is scorching by day and freezing at night.'},
+  {n:'Venus',r:88,s:7,c:'#e6c17a',y:0.615,f:{'Distance from Sun':'0.72 AU','One year':'225 Earth days','Moons':'0','Type':'Rocky'},x:'The hottest planet (about 465 °C) because its thick clouds trap heat. It spins backwards compared with most planets!'},
+  {n:'Earth',r:116,s:7.5,c:'#4a90e2',y:1,f:{'Distance from Sun':'1 AU','One year':'365 days','Moons':'1','Type':'Rocky'},x:'Our home! The only planet known to have liquid water on its surface and life.'},
+  {n:'Mars',r:144,s:5.5,c:'#d1532a',y:1.881,f:{'Distance from Sun':'1.52 AU','One year':'687 Earth days','Moons':'2','Type':'Rocky'},x:'The Red Planet gets its colour from iron-rich dust. It has Olympus Mons, the biggest volcano in the solar system.'},
+  {n:'Jupiter',r:192,s:17,c:'#d9a66b',y:11.86,f:{'Distance from Sun':'5.2 AU','One year':'≈ 12 Earth years','Moons':'Dozens','Type':'Gas giant'},x:'The biggest planet: more than 1,300 Earths could fit inside. Its Great Red Spot is a storm larger than Earth.'},
+  {n:'Saturn',r:240,s:14,c:'#e8d08f',y:29.46,ring:true,f:{'Distance from Sun':'9.5 AU','One year':'≈ 29 Earth years','Moons':'Most of any planet','Type':'Gas giant'},x:'Famous for its beautiful rings made of ice and rock. Saturn is so light for its size that it would float in a giant bathtub!'},
+  {n:'Uranus',r:280,s:10,c:'#9fe3e8',y:84.0,f:{'Distance from Sun':'19.2 AU','One year':'84 Earth years','Moons':'27','Type':'Ice giant'},x:'Uranus is tilted almost completely on its side, so it rolls around the Sun like a ball.'},
+  {n:'Neptune',r:315,s:10,c:'#4169e1',y:164.8,f:{'Distance from Sun':'30 AU','One year':'≈ 165 Earth years','Moons':'16','Type':'Ice giant'},x:'The farthest planet from the Sun, with the fastest winds in the solar system, over 2,000 km/h.'}
+];
+const SUN={n:'The Sun',f:{'Type':'Star','Age':'≈ 4.6 billion years','Light to Earth':'≈ 8 minutes','Size':'≈ 109 Earths wide'},x:'The Sun is a star, a giant ball of hot gas. Its gravity holds all the planets in their orbits.'};
+const solarSvg=document.getElementById('solarSvg'),orbG=document.getElementById('orbits'),plG=document.getElementById('planets'),stG=document.getElementById('stars');
+for(let i=0;i<120;i++){const c=document.createElementNS(SVGNS,'circle');c.setAttribute('cx',Math.random()*700);c.setAttribute('cy',Math.random()*700);c.setAttribute('r',Math.random()*1.3+.2);c.setAttribute('fill','#fff');c.setAttribute('opacity',Math.random()*.7+.2);stG.appendChild(c);}
+PL.forEach((p,i)=>{
+  const o=document.createElementNS(SVGNS,'circle');o.setAttribute('cx',350);o.setAttribute('cy',350);o.setAttribute('r',p.r);o.setAttribute('fill','none');o.setAttribute('stroke','rgba(255,255,255,.18)');o.setAttribute('stroke-width','1.5');orbG.appendChild(o);p.orbit=o;
+  const g=document.createElementNS(SVGNS,'g');g.classList.add('part');g.dataset.pl=i;
+  const hit=document.createElementNS(SVGNS,'circle');hit.setAttribute('r',Math.max(p.s+8,14));hit.setAttribute('fill','transparent');g.appendChild(hit);
+  if(p.ring){const e=document.createElementNS(SVGNS,'ellipse');e.setAttribute('rx',p.s*2);e.setAttribute('ry',p.s*.6);e.setAttribute('fill','none');e.setAttribute('stroke','#cdb57a');e.setAttribute('stroke-width','3');g.appendChild(e);}
+  const b=document.createElementNS(SVGNS,'circle');b.setAttribute('r',p.s);b.setAttribute('fill',p.c);g.appendChild(b);
+  if(p.n==='Jupiter'){[-5,4].forEach(dy=>{const l=document.createElementNS(SVGNS,'rect');l.setAttribute('x',-15);l.setAttribute('y',dy);l.setAttribute('width',30);l.setAttribute('height',2.5);l.setAttribute('fill','#b07a45');l.setAttribute('opacity',.7);g.appendChild(l);});}
+  const t=document.createElementNS(SVGNS,'text');t.classList.add('lbl');t.setAttribute('y',-p.s-6);t.setAttribute('text-anchor','middle');t.setAttribute('fill','#fff');t.setAttribute('font-size','13');t.textContent=p.n;g.appendChild(t);
+  plG.appendChild(g);p.g=g;p.a=Math.random()*Math.PI*2;p.a0=p.a;
+});
+let solarRunning=false,sPaused=false,sYears=0,sLast=0,secPerYear=4,selPl=null;
+function sSpeedFromSlider(v){secPerYear=+(40/v).toFixed(2);document.getElementById('sSpeedTxt').textContent=`1 Earth year ≈ ${secPerYear<1?secPerYear.toFixed(1):secPerYear.toFixed(1)} seconds`;}
+sSpeedFromSlider(25);
+document.getElementById('sSpeed').oninput=e=>sSpeedFromSlider(+e.target.value);
+function solarFrame(ts){const dt=Math.min(.05,(ts-(sLast||ts))/1000);sLast=ts;
+  if(solarRunning&&!sPaused){const dy=dt/secPerYear;sYears+=dy;PL.forEach(p=>{p.a-=2*Math.PI*dy/p.y;});document.getElementById('sYears').textContent=`Earth years passed: ${sYears.toFixed(1)}`;}
+  PL.forEach(p=>{p.g.setAttribute('transform',`translate(${350+p.r*Math.cos(p.a)} ${350+p.r*Math.sin(p.a)})`);});
+  requestAnimationFrame(solarFrame);}
+requestAnimationFrame(solarFrame);
+function showPlanet(obj){document.getElementById('sTitle').textContent=obj.n;document.getElementById('sText').textContent=obj.x;
+  document.getElementById('sFacts').innerHTML=Object.entries(obj.f).map(([k,v])=>`<div class="fact"><b>${k}</b><span>${v}</span></div>`).join('');}
+solarSvg.addEventListener('click',e=>{const el=e.target.closest('.part');if(!el)return;
+  PL.forEach(p=>{p.orbit.setAttribute('stroke','rgba(255,255,255,.18)');p.orbit.setAttribute('stroke-width','1.5');p.g.classList.remove('active');});
+  if(el.dataset.pl==='sun'){showPlanet(SUN);return;}
+  const p=PL[+el.dataset.pl];p.orbit.setAttribute('stroke','#ff9f1c');p.orbit.setAttribute('stroke-width','2.5');p.g.classList.add('active');showPlanet(p);});
+document.getElementById('sPause').onclick=e=>{sPaused=!sPaused;e.target.textContent=sPaused?'▶ Play':'⏸ Pause';};
+document.getElementById('sReset').onclick=()=>{sYears=0;PL.forEach(p=>p.a=p.a0);document.getElementById('sYears').textContent='Earth years passed: 0.0';};
+let namesOn=true;document.getElementById('sNames').onclick=e=>{namesOn=!namesOn;solarSvg.classList.toggle('nolabels',!namesOn);e.target.textContent='🏷️ Names: '+(namesOn?'on':'off');};
+
+route();
+</script>
+</body>
+</html>
