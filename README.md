@@ -24,4 +24,4 @@ Download the project and open `index.html` in a browser.
 
 ## Who made it
 
-The idea and direction are by [Omar Alamri](https://github.com/omar-swe-student), software engineering student at KFUPM. The code was written by an AI assistant, Claude, following Omar's instructions. The project is still in development.
+The idea, the instructions and the decisions were all made by [Omar Alamri](https://github.com/omar-swe-student), software engineering student at KFUPM. The code was built using AI (Claude). The project is still in development.
