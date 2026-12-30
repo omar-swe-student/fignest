@@ -9,6 +9,7 @@ FigNest turns static textbook figures into interactive, animated lessons for stu
 - **The Human Heart:** animates blood flow through all four chambers, the lungs and the body. Click any part to learn what it does.
 - **Heart quiz:** asks you to click the right part of the heart, with instant feedback and a score.
 - **The Solar System:** planets orbit at their real relative speeds. You can change the speed of time and click a planet for facts. Sizes and distances are not to scale.
+- **Layers of the Soil (in Arabic):** click each soil layer to learn about it, watch rock turn into soil step by step, and take a quiz.
 
 ## Coming next
 
